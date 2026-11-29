@@ -45,3 +45,16 @@
     mode: '0755'
   retries: 5
   delay: 5
+
+# sesh - tmux session manager. Source: https://github.com/joshmedeski/sesh
+- name: Get latest sesh deb
+  shell:
+    chdir: /tmp
+    cmd: curl -s https://api.github.com/repos/joshmedeski/sesh/releases/latest | jq -r '.assets[] | select(.name | endswith("linux_amd64.deb")) | .browser_download_url' | xargs -I{} wget -qO sesh.deb {}
+  retries: 5
+  delay: 5
+
+- name: Install sesh
+  become: true
+  apt:
+    deb: "/tmp/sesh.deb"
