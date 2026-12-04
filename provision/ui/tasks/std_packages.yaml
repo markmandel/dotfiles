@@ -75,7 +75,5 @@
   become: true
   apt:
     name:
-      - copyq
-      - copyq-doc
-      - copyq-plugins
+      - retext
     state: absent
