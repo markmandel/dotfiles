@@ -39,10 +39,47 @@ end
 -- Cache whether NVIDIA is available on first load
 M.has_nvidia = detect_nvidia()
 
+--- Detects a hybrid (Optimus) system: an Intel GPU alongside the NVIDIA one.
+-- Checks the PCI vendor ID of each DRM card (0x8086 = Intel).
+local function detect_intel()
+    for i = 0, 15 do
+        local f = io.open("/sys/class/drm/card" .. i .. "/device/vendor", "r")
+        if f then
+            local vendor = f:read("*l")
+            f:close()
+            if vendor == "0x8086" then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+M.is_hybrid = M.has_nvidia and detect_intel()
+if M.is_hybrid then
+    hl.notification.create({ text="Hybrid Intel + Nvidia graphics detected", timeout=5000 })
+end
+
 --- Executes fn() only when an NVIDIA GPU / driver is present.
 -- @param fn   function  The function to call if on an NVIDIA machine.
 function M.on_nvidia(fn)
     if M.has_nvidia then
+        fn()
+    end
+end
+
+--- Executes fn() only on a hybrid Intel + NVIDIA system.
+-- @param fn   function  The function to call if on a hybrid machine.
+function M.on_hybrid(fn)
+    if M.is_hybrid then
+        fn()
+    end
+end
+
+--- Executes fn() only when NVIDIA is the sole GPU.
+-- @param fn   function  The function to call if on an NVIDIA-only machine.
+function M.on_nvidia_only(fn)
+    if M.has_nvidia and not M.is_hybrid then
         fn()
     end
 end

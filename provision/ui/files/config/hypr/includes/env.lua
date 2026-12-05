@@ -25,11 +25,18 @@ local nvidia = require("includes.nvidia")
 hl.env("XCURSOR_SIZE",  "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
--- Nvidia variables - https://wiki.hypr.land/Nvidia/
-nvidia.on_nvidia(function ()
+-- Nvidia-only: render and decode on the NVIDIA GPU.
+-- nvidia-vaapi-driver defaults to NVD_BACKEND=direct, so it isn't set here.
+nvidia.on_nvidia_only(function ()
     hl.env("LIBVA_DRIVER_NAME", "nvidia")
     hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-    hl.env("NVD_BACKEND", "direct")
+end)
+
+-- Hybrid (Intel + Nvidia): Hyprland composites on the Intel iGPU, so decode
+-- video there too, avoiding cross-GPU copies and keeping the dGPU asleep.
+-- No global __GLX_VENDOR_LIBRARY_NAME; use prime-run to offload apps to Nvidia.
+nvidia.on_hybrid(function ()
+    hl.env("LIBVA_DRIVER_NAME", "iHD")
 end)
 
 -- Themeing
