@@ -1,0 +1,5 @@
+# hypridle dims the backlight when idle. If the machine is shut down while
+# dimmed, systemd-backlight saves that value and restores it on next boot,
+# leaving the screen nearly black. Raise the restored brightness to at least
+# 50% (the default floor is 5%). See systemd-backlight@.service(8).
+SUBSYSTEM=="backlight", ENV{ID_BACKLIGHT_CLAMP}="50%%"

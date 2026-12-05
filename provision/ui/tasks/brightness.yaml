@@ -14,23 +14,40 @@
 
 ---
 
-# hypridle dims the backlight to 10 when idle, and if the machine is shut down
-# while dimmed, systemd-backlight saves that value and restores it on next boot,
-# leaving the tty nearly black. Force a sane brightness after the restore runs.
-- name: Install boot brightness service
-  tags: brightness
-  become: true
-  copy:
-    src: etc/systemd/system/boot-brightness.service
-    dest: /etc/systemd/system/boot-brightness.service
-    owner: root
-    group: root
-    mode: '0644'
-
-- name: Enable boot brightness service
+# hypridle dims the backlight when idle, and if the machine is shut down while
+# dimmed, systemd-backlight restores that dimmed value on next boot. A udev rule
+# raises systemd-backlight's minimum restored brightness so the screen stays visible.
+# TODO: remove the old boot brightness service cleanup tasks below (down to
+# "Reload systemd") once every machine has been provisioned with this version.
+- name: Disable old boot brightness service
   tags: brightness
   become: true
   systemd:
     name: boot-brightness.service
-    enabled: true
+    enabled: false
+  failed_when: false
+
+- name: Remove old boot brightness service
+  tags: brightness
+  become: true
+  file:
+    path: /etc/systemd/system/boot-brightness.service
+    state: absent
+  register: old_brightness_service
+
+- name: Reload systemd
+  tags: brightness
+  become: true
+  systemd:
     daemon_reload: true
+  when: old_brightness_service.changed
+
+- name: Install backlight clamp udev rule
+  tags: brightness
+  become: true
+  copy:
+    src: etc/udev/rules.d/90-backlight-clamp.rules
+    dest: /etc/udev/rules.d/90-backlight-clamp.rules
+    owner: root
+    group: root
+    mode: '0644'
