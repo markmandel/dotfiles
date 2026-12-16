@@ -26,7 +26,7 @@
 - import_tasks: rust.yaml
 - import_tasks: npm.yaml
 - import_tasks: fnm.yaml
-- import_tasks: gh-cli.yaml
+- import_tasks: git.yaml
 - import_tasks: gcloud.yaml
 - import_tasks: minikube.yaml
 - import_tasks: jetbrains.yaml

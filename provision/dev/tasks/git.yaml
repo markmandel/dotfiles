@@ -30,3 +30,41 @@
     name:
       - gh
     update_cache: true
+
+# Source: https://www.gh-dash.dev/
+- name: install or upgrade gh-dash
+  shell: |
+    if gh extension list | grep -q 'dlvhdr/gh-dash'; then
+      gh extension upgrade gh-dash
+    else
+      gh extension install dlvhdr/gh-dash
+    fi
+  retries: 5
+  delay: 5
+
+# Source: https://github.com/dlvhdr/diffnav
+- name: ensure ~/.local/bin exists
+  file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/bin"
+    state: directory
+    mode: '0755'
+
+- name: install latest diffnav
+  unarchive:
+    src: https://github.com/dlvhdr/diffnav/releases/latest/download/diffnav_Linux_x86_64.tar.gz
+    remote_src: true
+    dest: "{{ ansible_facts['env']['HOME'] }}/.local/bin"
+    include:
+      - diffnav
+    mode: '0755'
+  retries: 5
+  delay: 5
+
+# ~/.gitconfig is templated by the shell role, so set this in the XDG git
+# config (which git also reads) to keep it with the dev tooling.
+- name: set diffnav as the git diff pager
+  community.general.git_config:
+    name: pager.diff
+    value: diffnav
+    scope: file
+    file: "{{ ansible_facts['env']['HOME'] }}/.config/git/config"
