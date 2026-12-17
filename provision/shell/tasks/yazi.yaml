@@ -58,7 +58,7 @@
     state: link
     force: true
 
-# Rose Pine flavor is vendored in files/yazi so it can be tweaked over time.
+# Rose Pine colours are vendored into files/yazi/theme.toml so they can be tweaked over time.
 - name: link yazi config
   file:
     src: "{{ role_path }}/files/yazi"
