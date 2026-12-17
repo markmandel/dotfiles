@@ -42,6 +42,19 @@
   retries: 5
   delay: 5
 
+- name: create gh-dash config dir
+  file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/gh-dash"
+    state: directory
+    mode: '0755'
+
+- name: symlink gh-dash config
+  file:
+    src: "{{ role_path }}/files/config/gh-dash/config.yml"
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/gh-dash/config.yml"
+    state: link
+    force: true
+
 # Source: https://github.com/dlvhdr/diffnav
 - name: ensure ~/.local/bin exists
   file:
