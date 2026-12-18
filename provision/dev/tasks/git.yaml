@@ -75,6 +75,12 @@
 
 # ~/.gitconfig is templated by the shell role, so set this in the XDG git
 # config (which git also reads) to keep it with the dev tooling.
+- name: create XDG git config dir
+  file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/git"
+    state: directory
+    mode: '0755'
+
 - name: set diffnav as the git diff pager
   community.general.git_config:
     name: pager.diff
