@@ -5,35 +5,31 @@
 # Sorting: gh-dash appends `sort:updated` (most recently updated first) to every
 # PR and issue section's search, so there's no need to add it to filters below.
 
+# Use diffnav as the pager when viewing a PR diff (`d`).
+pager:
+  diff: diffnav
+
 prSections:
   - title: All
     filters: >-
       is:open
-      involves:@me
-  - title: My Pull Requests
+  - title: Approved
     filters: >-
       is:open
-      author:@me
+      review:approved
   - title: Needs My Review
     filters: >-
       is:open
       review-requested:@me
-  - title: Approved
+  - title: My Pull Requests
     filters: >-
       is:open
-      involves:@me
-      review:approved
-  - title: Involved
-    filters: >-
-      is:open
-      involves:@me
-      -author:@me
+      author:@me
 
 issuesSections:
   - title: All
     filters: >-
       is:open
-      involves:@me
   - title: My Issues
     filters: >-
       is:open
