@@ -17,12 +17,9 @@
   become: true
   shell: flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
-- name: Update all Flatpaks
+- name: Update all root Flatpaks
   become: true
   shell: flatpak update -y
 
-- name: Flatpak Cleanup!
-  become: true
-  flatpak:
-    name: org.keepassxc.KeePassXC
-    state: absent
+- name: Update all local Flatpaks
+  shell: flatpak update -y
