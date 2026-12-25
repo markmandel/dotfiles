@@ -64,6 +64,44 @@ hl.config({
     },
 })
 
+-- Tab colours: an overlay background with a coloured underline. Hyprland has one
+-- setting for both: the underline uses the first colour, and the background is a
+-- gradient of the whole list from bottom to top. Repeating overlay keeps the
+-- background solid, apart from a sliver that blends into the underline.
+local function tab_colour(underline)
+    local list = { "rgb(" .. underline .. ")" }
+    for _ = 1, 9 do
+        table.insert(list, "rgb(" .. colours.overlay .. ")")
+    end
+    return { colors = list }
+end
+
+-- https://wiki.hypr.land/configuring/core/config-options/#group
+hl.config({
+    group = {
+        -- Same borders as ungrouped windows; the tab bar is what marks a group
+        col = {
+            border_active          = "rgb(" .. colours.love .. ")",
+            border_inactive        = "rgb(" .. colours.muted .. ")",
+            border_locked_active   = "rgb(" .. colours.love .. ")",
+            border_locked_inactive = "rgb(" .. colours.muted .. ")",
+        },
+        groupbar = {
+            font_size           = 11,
+            height              = 18,
+            gradients           = true, -- draw the tab backgrounds
+            text_color          = "rgb(" .. colours.text .. ")",
+            text_color_inactive = "rgb(" .. colours.subtle .. ")",
+            col = {
+                active          = tab_colour(colours.foam),
+                inactive        = tab_colour(colours.muted),
+                locked_active   = tab_colour(colours.foam),
+                locked_inactive = tab_colour(colours.muted),
+            },
+        },
+    },
+})
+
 -- https://wiki.hypr.land/Configuring/Variables/#animations
 hl.config({
     animations = {

@@ -60,7 +60,9 @@ end
 local function tiled_order(workspace_id)
     local windows = {}
     for _, w in ipairs(hl.get_workspace_windows(workspace_id)) do
-        if not w.floating then
+        -- A group is one tile, so only count its visible tab
+        local current = w.group and w.group.current
+        if not w.floating and (not current or current.address == w.address) then
             table.insert(windows, w)
         end
     end
@@ -140,16 +142,22 @@ local function move_silent(address, workspace_id)
 end
 
 -- Copy the active window to the given workspace, leaving it where it is.
+-- Returns true, or false and optionally a reason to show the user.
 function M.copy_to(workspace_id)
     local window = hl.get_active_window()
     if not window or not window.workspace or window.workspace.special then
-        return
+        return false
+    end
+    -- Moving a grouped window between workspaces takes its whole group along
+    if window.group then
+        return false, "Can't copy a grouped window"
     end
     local set = copies[window.address] or {}
     set[window.workspace.id] = true
     set[workspace_id] = true
     copies[window.address] = set
     tag(window.address, true)
+    return true
 end
 
 -- Remove the active window from the current workspace if it has been copied
@@ -160,7 +168,7 @@ function M.kill_copy()
         return
     end
     local set = copies[window.address]
-    if not set or count(set) < 2 or not window.workspace then
+    if not set or window.group or count(set) < 2 or not window.workspace then
         forget(window.address)
         hl.dispatch(hl.dsp.window.close())
         return
@@ -185,7 +193,10 @@ local function follow(workspace)
     for address, set in pairs(copies) do
         if set[workspace.id] then
             local window = hl.get_window("address:" .. address)
-            if window and window.workspace and window.workspace.id ~= workspace.id then
+            if window and window.group then
+                -- Grouped since it was copied: moving it would drag the group along
+                forget(address)
+            elseif window and window.workspace and window.workspace.id ~= workspace.id then
                 remember(window)
                 move_silent(address, workspace.id)
             end

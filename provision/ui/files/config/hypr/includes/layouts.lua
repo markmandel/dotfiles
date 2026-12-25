@@ -87,6 +87,27 @@ local function reset_offsets(ctx)
     return true
 end
 
+---@param offsets table<string, number>
+---@param target HL.LayoutTarget
+---@param index integer
+-- Returns a column's offset. A group is one column, so sum the offsets of all its
+-- windows: the width then stays put when rotating through the group, and the total
+-- across columns is preserved as windows join or leave it.
+local function column_offset(offsets, target, index)
+    local window = target.window
+    if not window then
+        return offsets[tostring(index)] or 0
+    end
+    if not window.group then
+        return offsets[window.address] or 0
+    end
+    local sum = 0
+    for _, member in ipairs(window.group.members) do
+        sum = sum + (offsets[member.address] or 0)
+    end
+    return sum
+end
+
 ---@param ctx HL.LayoutContext
 ---@param amount number
 -- Resize the active window by the given amount, and adjust the offsets for window on the right.
@@ -131,8 +152,8 @@ local function resize(ctx, amount)
 
     -- Check that the resize won't push either window to 0 or below; if so, abort
     local base_w = ctx.area.w / n
-    local new_left_w  = base_w + (offsets[left_key]  or 0) + amount
-    local new_right_w = base_w + (offsets[right_key] or 0) - amount
+    local new_left_w  = base_w + column_offset(offsets, ctx.targets[left_idx], left_idx) + amount
+    local new_right_w = base_w + column_offset(offsets, ctx.targets[right_idx], right_idx) - amount
     if new_left_w <= 0 or new_right_w <= 0 then
         return true
     end
@@ -155,9 +176,7 @@ hl.layout.register("columns", {
         local x = ctx.area.x
         local offsets = get_offsets(ctx)
         for i, target in ipairs(ctx.targets) do
-            local key = target.window and target.window.address or tostring(i)
-            local offset = offsets[key] or 0
-            local w = base_w + offset
+            local w = base_w + column_offset(offsets, target, i)
             local box = { x = x, y = ctx.area.y, w = w, h = ctx.area.h }
             target:place(box)
             x = x + w

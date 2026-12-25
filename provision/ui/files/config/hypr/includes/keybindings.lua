@@ -45,6 +45,14 @@ local function current_workspace()
     return hl.get_active_special_workspace() or hl.get_active_workspace()
 end
 
+-- Copy the active window to a workspace, or say why it can't be.
+local function copy_window(workspace_id)
+    local ok, reason = copywindow.copy_to(workspace_id)
+    if not ok and reason then
+        notify(reason)
+    end
+end
+
 -- bind to specific layout. Each entry is a dispatcher or a function to call.
 local function layout_bind(bind_table)
     return function ()
@@ -179,6 +187,25 @@ hl.bind(
     })
 )
 
+-- Groups (tabbed windows sharing one tile)
+-- Toggle: group the active window, or split its group back into separate tiles
+hl.bind(mainMod .. " + G", hl.dsp.group.toggle())
+-- Pop the active window out of its group
+hl.bind(mainMod .. " + CTRL + G", function ()
+    local window = hl.get_active_window()
+    if window and window.group then
+        hl.dispatch(hl.dsp.window.move({ out_of_group = true }))
+    end
+end)
+-- Rotate through the windows in the group
+hl.bind(mainMod .. " + CTRL + tab", hl.dsp.group.next())
+hl.bind(mainMod .. " + CTRL + SHIFT + tab", hl.dsp.group.prev())
+-- Move the active window into the group in that direction, creating one if needed
+hl.bind(mainMod .. " + CTRL + left", hl.dsp.window.move({ into_or_create_group = "l" }))
+hl.bind(mainMod .. " + CTRL + right", hl.dsp.window.move({ into_or_create_group = "r" }))
+hl.bind(mainMod .. " + CTRL + up", hl.dsp.window.move({ into_or_create_group = "u" }))
+hl.bind(mainMod .. " + CTRL + down", hl.dsp.window.move({ into_or_create_group = "d" }))
+
 -- Switch workspaces with mainMod + [0-9] and numpad
 -- Move active window to a workspace with mainMod + SHIFT + [0-9] and numpad
 -- Copy active window to a workspace with mainMod + SHIFT + CTRL + [0-9] and numpad
@@ -192,8 +219,8 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i, follow = false }))
     hl.bind(mainMod .. " + " .. numpad, hl.dsp.focus({ workspace = i, on_current_monitor = true }))
     hl.bind(mainMod .. " + SHIFT + " .. numpad, hl.dsp.window.move({ workspace = i, follow = false }))
-    hl.bind(mainMod .. " + SHIFT + CTRL + " .. key, function () copywindow.copy_to(i) end)
-    hl.bind(mainMod .. " + SHIFT + CTRL + " .. numpad, function () copywindow.copy_to(i) end)
+    hl.bind(mainMod .. " + SHIFT + CTRL + " .. key, function () copy_window(i) end)
+    hl.bind(mainMod .. " + SHIFT + CTRL + " .. numpad, function () copy_window(i) end)
 end
 
 -- move window _down_ from a special workspace
