@@ -30,6 +30,7 @@
 - import_tasks: google-drive.yaml
 - import_tasks: usb.yaml
 - import_tasks: razer.yaml
+- import_tasks: keychron.yaml
 - import_tasks: discord.yaml
 - import_tasks: streamdeck.yaml
 - import_tasks: slack.yaml

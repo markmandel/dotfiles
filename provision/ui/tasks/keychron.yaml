@@ -1,0 +1,41 @@
+# Copyright 2026 Mark Mandel All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+# Without this, VIA and the Keychron Launcher fail with "Failed to open the device".
+# Credit: https://gist.github.com/rinaldo-rex/37740390f7049bfe77ae0171851b9ca1
+- name: Check for Keychron keyboard
+  tags: keychron
+  command: "lsusb -d 3434:"
+  register: keychron_check
+  failed_when: false
+  changed_when: false
+
+- name: Install Keychron udev rule
+  tags: keychron
+  become: true
+  copy:
+    src: etc/udev/rules.d/70-keychron.rules
+    dest: /etc/udev/rules.d/70-keychron.rules
+    owner: root
+    group: root
+    mode: '0644'
+  when: keychron_check.rc == 0
+  register: keychron_udev
+
+- name: Apply Keychron udev rule
+  tags: keychron
+  become: true
+  shell: udevadm control --reload-rules && udevadm trigger --subsystem-match=hidraw
+  when: keychron_udev.changed

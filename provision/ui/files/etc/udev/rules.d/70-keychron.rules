@@ -1,0 +1,5 @@
+# Let the logged in user open Keychron keyboards over WebHID, so that VIA
+# (usevia.app) and the Keychron Launcher can connect to them.
+# 3434 is Keychron's USB vendor ID, so this covers all models.
+# Must sort before 73-seat-late.rules, which is what applies the uaccess tag.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", MODE="0660", TAG+="uaccess"
