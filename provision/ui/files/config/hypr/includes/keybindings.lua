@@ -275,6 +275,8 @@ hl.bind(mainMod .. " + F12", function ()
     hl.dispatch(hl.dsp.exec_cmd(programs.terminalScratch))
 end)
 hl.bind(mainMod .. " + F12", hl.dsp.workspace.toggle_special("terminal"))
+-- Move the active window into the terminal scratchpad
+hl.bind(mainMod .. " + SHIFT + F12", hl.dsp.window.move({ workspace = "special:terminal", follow = false }))
 
 -- KeePassXC scratchpad
 hl.bind(mainMod .. " + CTRL + K", function ()
